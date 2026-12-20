@@ -1,3 +1,9 @@
+# ESP32 ATU frequency generator (Si5351)
+
+Aktuálny sketch: [`esp32_atu_freqgen.ino`](esp32_atu_freqgen.ino) (verzia 2.0, ovládanie rotačným enkóderom).
+
+Pôvodná verzia 1.0 je archivovaná v [`old/gen160-6m.ino`](old/gen160-6m.ino) na porovnanie. V koreňovom priečinku ostáva jediný sketch `esp32_atu_freqgen.ino`, aby Arduino IDE skompilovalo jeden `setup()` a jeden `loop()`.
+
 New wiring and control scheme: a rotary encoder connected to safe pins—utilizing the internal `INPUT_PULLUP` feature (GPIO25 for CLK, GPIO26 for DT)—switches between 11 ITU Region 1 bands (from 160m to 6m). Band switching is disabled while the PTT is pressed to prevent accidental switching while the power amplifier (PA) is active. The encoder’s built-in push-button (GPIO27) includes a 30 ms software debounce. A potentiometer connected to GPIO34 allows for precise 1 kHz tuning within a band; the signal is processed using averaging (16 samples, excluding min/max values, followed by an Exponential Moving Average—EMA) and hysteresis to prevent jitter.
 Fixes applied to the original code: removed a duplicate `#include <Si5351.h>`; eliminated stray RF pulses during RX mode (the `set_freq()` function is now only called when the PTT is pressed or during transmission); added a check for `si5351.init()` with support for calibration (`SI5351_CORRECTION_PPB`); and implemented non-blocking OLED operation at 400 kHz (`oledOk`). The code compiles without errors or warnings in the Arduino IDE.
 Documentation (PDF and GIF): `esp32-freqgen-schema.pdf` (2 pages, covering the signal chain: Si5351 → LPF + PA → ATU → antenna) and `esp32-freqgen-algoritmus.pdf` (2 pages, containing a flowchart and a table of all 11 bands and their associated constants). Below is an animated preview of the OLED display showing band switching, 1 kHz tuning, and PTT activation (indicated by an inverted white line: "TX RF ON!").
